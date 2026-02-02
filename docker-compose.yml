@@ -1,0 +1,78 @@
+version: "3.9"
+
+
+networks:
+  hr-network:
+    driver: bridge
+
+
+volumes:
+  pg-data:
+
+
+services:
+
+  
+  db:
+    image: postgres:16-alpine
+    container_name: dbs
+    hostname: dbs
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dbs123
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    networks:
+      - hr-network
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dbs123"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: hr-backend
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - ./backend/.env
+
+    networks:
+      - hr-network
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_URL: http://localhost:8000    
+
+    container_name: hr-client
+    ports:
+      - "3000:3000"
+
+    networks:
+      - hr-network
+
+    depends_on:
+      - backend

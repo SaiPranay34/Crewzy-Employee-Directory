@@ -1,0 +1,11 @@
+GET http://localhost:8000/user-api/test
+###
+get http://localhost:8000/employee/test
+###
+POST http://localhost:8000/user-api/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "admin123"
+}

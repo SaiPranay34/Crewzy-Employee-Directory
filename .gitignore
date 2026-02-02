@@ -1,0 +1,19 @@
+# Dependencies
+backend/node_modules/
+client/node_modules/
+
+# Environment variables
+backend/.env
+
+# Build outputs
+client/build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
